@@ -1,0 +1,3 @@
+base = box(0.9, 0.5, 0.45, at=(0,0,0.225)) | bevel(vertical, 0.08, segs=3) | bevel(top_rim, 0.05, segs=2)
+groove = box(0.95, 0.06, 0.1, at=(0,0,0.45))
+part = base | cut(groove) | mat("chrome", color=(0.86,0.87,0.9), metallic=1.0, roughness=0.12)

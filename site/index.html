@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScultOMattic 3DVM: works with Sculta</title>
+<meta name="description" content="Pick or write a 3D part, turn the dials, pull the lever. GLB, STL, 3MF, STEP and SVG blueprints, built in your browser by the open-source Sculta engine.">
+<style>
+:root{--olive:#4b5a32;--olive2:#3a4626;--rust:#7a3b1d;--brass:#c9a24a;--crt:#0c1a0c;--glow:#7dff7a;--cream:#efe6cf;--red:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0,#2b2a22,#121210 70%);color:var(--cream);font:15px/1.4 "Courier New",ui-monospace,monospace}
+.cab{max-width:980px;margin:16px auto;padding:18px;background:linear-gradient(var(--olive),var(--olive2));border:6px solid #2a2f1c;border-radius:28px 28px 10px 10px;box-shadow:inset 0 0 0 3px #8c8f78,0 20px 40px #000a}
+h1{margin:0 0 4px;font-size:28px;letter-spacing:3px;color:var(--brass);text-shadow:0 2px 0 #000}
+.sub{opacity:.8;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.crt{background:var(--crt);color:var(--glow);border:8px solid #222;border-radius:18px;padding:12px;box-shadow:inset 0 0 24px #000,0 0 12px #7dff7a33;text-shadow:0 0 6px #7dff7a88}
+.crt img{width:100%;aspect-ratio:1;object-fit:contain;background:#081108;border-radius:10px;display:block}
+.status{min-height:2.6em;font-size:13px;white-space:pre-wrap}
+select,textarea,button,input{font:inherit}
+select,textarea{width:100%;background:#0a140a;color:var(--glow);border:2px solid #2f4a2f;border-radius:8px;padding:8px}
+textarea{height:170px;font-size:12px}
+.panel{background:#2a2f1ccc;border:3px solid #1d2113;border-radius:14px;padding:12px}
+.dial{display:grid;grid-template-columns:7.5em 1fr 4.5em;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.dial input[type=range]{accent-color:var(--brass)}
+.dial output{color:var(--brass);text-align:right}
+.lever{display:flex;align-items:center;gap:12px;margin:12px 0}
+.lever button{background:radial-gradient(circle at 35% 30%,#ff7a6a,var(--red) 60%,#5a120c);color:#fff;border:4px solid #2a0d08;border-radius:50px;padding:14px 26px;font-weight:bold;letter-spacing:2px;cursor:pointer;box-shadow:0 6px 0 #2a0d08}
+.lever button:active{transform:translateY(4px);box-shadow:0 2px 0 #2a0d08}
+.tray{display:flex;flex-wrap:wrap;gap:8px}
+.tray button{background:linear-gradient(#e2c777,var(--brass));color:#2a1d05;border:2px solid #6b5212;border-radius:8px;padding:8px 10px;cursor:pointer;font-weight:bold}
+.tray button:disabled{opacity:.4;cursor:default}
+.bulbs span{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;background:#553;box-shadow:inset 0 0 3px #000}
+.bulbs.on span{animation:blink .5s infinite alternate}
+.bulbs span:nth-child(1){--c:#e8e3d3}.bulbs span:nth-child(2){--c:#b07a45}.bulbs span:nth-child(3){--c:#cfe3ff}.bulbs span:nth-child(4){--c:#ffcf4a}
+@keyframes blink{to{background:var(--c);box-shadow:0 0 10px var(--c)}}
+footer{max-width:980px;margin:0 auto 30px;padding:0 18px;font-size:12px;opacity:.75}
+a{color:var(--brass)}
+</style>
+</head>
+<body>
+<div class="cab">
+  <h1>SCULTOMATTIC 3DVM</h1>
+  <div class="sub">Pick a capsule or write your own part, turn the dials, pull the lever. Everything builds on your device. <b>Works with Sculta.</b></div>
+  <div class="grid">
+    <div>
+      <div class="crt">
+        <img id="preview" alt="Part preview" src="img/front.png">
+        <div class="status" id="status">BOOTING SCULTA ENGINE...</div>
+      </div>
+      <div class="lever">
+        <button id="pull" disabled>PULL LEVER</button>
+        <div class="bulbs" id="bulbs"><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="panel">
+        <div style="margin-bottom:6px">DISPENSE TRAY</div>
+        <div class="tray" id="tray"></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel" style="margin-bottom:12px">
+        <label>CAPSULE<br><select id="pick"></select></label>
+      </div>
+      <div class="panel" style="margin-bottom:12px">
+        <div>DIALS <small style="opacity:.7">(every number in the part, live)</small></div>
+        <div id="dials"></div>
+      </div>
+      <div class="panel">
+        <label>SCULTA SOURCE<br><textarea id="src" spellcheck="false"></textarea></label>
+        <small style="opacity:.7">Paste a part from your AI agent (Sculta MCP: <code>npx -y -p sculta-3d sculta-mcp</code>), then pull the lever.</small>
+      </div>
+    </div>
+  </div>
+</div>
+<footer>
+  ScultOMattic 3DVM is free software under GPL-3.0. 3D engine: <a href="https://github.com/wrong-nebula/sculta">Sculta</a> by wrong-nebula (GPL-3.0). Not affiliated with or endorsed by the Sculta project.
+  Style presets open in Style Lab (coming soon).
+</footer>
+<script type="module">
+import { loadSculta } from './engine/edge.mjs';
+const CAPS = ['knob','fader','button','toggle','pad'].flatMap(c=>['rubber','walnut','chrome','gold'].map(f=>`${c}-${f}`));
+const FINISH = {rubber:{metallic:0,roughness:.9},walnut:{metallic:0,roughness:.6},chrome:{metallic:1,roughness:.1},gold:{metallic:.95,roughness:.25}};
+const $ = id=>document.getElementById(id);
+const status = t=>$('status').textContent=t;
+let engine, session, built=false, name='part', timer;
+
+for(const c of CAPS){ const o=document.createElement('option'); o.value=c; o.textContent=c.replace('-',' ').toUpperCase(); $('pick').append(o); }
+$('pick').append(new Option('MY OWN PART','custom'));
+
+const NUM = /(?<![\w.])-?\d+(?:\.\d+)?(?![\w.])/g;
+function dialsFrom(src){
+  $('dials').innerHTML=''; let m, i=0;
+  NUM.lastIndex=0;
+  while((m=NUM.exec(src)) && i<16){
+    const v=parseFloat(m[0]); const ctx=src.slice(Math.max(0,m.index-14),m.index).split(/[\n=]/).pop().trim();
+    const lineStart=src.lastIndexOf('\n',m.index)+1; const owner=(src.slice(lineStart).match(/^\s*(\w+)\s*=/)||[,'part'])[1]; const kw=(src.slice(lineStart,m.index).match(/(\w+)=\(?[^=]*$/)||[])[1]; const fn=(src.slice(lineStart,m.index).match(/(\w+)\([^()]*$/)||[])[1];
+    if(!ctx || /range\($|segs=$|i\*$|pi\/$/.test(ctx) || Number.isInteger(v)&&v>=12) continue;
+    const idx=m.index, len=m[0].length; const span=Math.max(Math.abs(v)*2,0.5);
+    const row=document.createElement('div'); row.className='dial';
+    row.innerHTML=`<span title="${ctx}">${owner} ${kw||fn||''}</span><input type="range" min="${(v-span/2).toFixed(2)}" max="${(v+span).toFixed(2)}" step="0.01" value="${v}"><output>${v}</output>`;
+    const r=row.querySelector('input'), out=row.querySelector('output');
+    r.dataset.idx=idx; r.dataset.len=len;
+    r.oninput=()=>{ out.textContent=(+r.value).toFixed(2); applyDials(); };
+    $('dials').append(row); i++;
+  }
+}
+function applyDials(){
+  let src=$('src').dataset.base; const rs=[...$('dials').querySelectorAll('input')].sort((a,b)=>b.dataset.idx-a.dataset.idx);
+  for(const r of rs){ const s=+r.dataset.idx; src=src.slice(0,s)+(+r.value).toFixed(3)+src.slice(s+(+r.dataset.len)); }
+  $('src').value=src; clearTimeout(timer); timer=setTimeout(()=>build(false),180);
+}
+async function load(c){
+  name=c; let src = c==='custom' ? 'part = cyl(1.0, 0.6, segs=64) | bevel(top_rim, 0.1, segs=3)' : await (await fetch(`capsules/${c}.sculta`)).text();
+  $('src').value=src; $('src').dataset.base=src; dialsFrom(src); build(false);
+}
+function blobURL(bytes,type){ return URL.createObjectURL(new Blob([bytes],{type})); }
+function build(vend){
+  if(!engine) return;
+  try{
+    if(session) session.free(); session=engine.createSession(); session.setUnit('mm');
+    const t=performance.now(); const obs=session.eval($('src').value); const ms=Math.round(performance.now()-t);
+    if(obs && obs.ok===false) throw new Error(obs.error||'build failed');
+    const png=session.exportScenePngBytes(512,'iso'); $('preview').src=blobURL(png,'image/png');
+    const inv=session.invariants();
+    status(`BUILT IN ${ms} MS · ${inv.tris} TRIS · ${inv.watertight?'WATERTIGHT':'NOT WATERTIGHT'}\nSIZE ${inv.size.map(n=>n.toFixed(2)).join(' x ')}`);
+    built=true; $('pull').disabled=false; if(vend) vendTray();
+  }catch(e){ built=false; status('JAMMED: '+String(e.message||e).slice(0,200)); }
+}
+function vendTray(){
+  $('tray').innerHTML='';
+  const fmts=[['GLB','glb','model/gltf-binary'],['STL','stl','model/stl'],['3MF','3mf','model/3mf'],['STEP','step','application/step'],['SVG BLUEPRINT','svg','image/svg+xml']];
+  for(const [label,f,type] of fmts){
+    const b=document.createElement('button'); b.textContent=label;
+    b.onclick=()=>{ try{ const bytes=session.exportSceneBytes(f); const a=document.createElement('a'); a.href=blobURL(bytes,type); a.download=`${name}.${f}`; a.click(); }catch(e){ status('JAMMED: '+e.message); } };
+    $('tray').append(b);
+  }
+  const fin=FINISH[name.split('-')[1]]||FINISH.rubber;
+  const p=document.createElement('button'); p.textContent='STYLE LAB PRESET';
+  p.onclick=()=>{ const j={format:'stylelab-preset',version:1,source:'ScultOMattic 3DVM',part:name,material:fin,light:{angle:315,distance:6,blur:14,darkness:.35}}; const a=document.createElement('a'); a.href=blobURL(JSON.stringify(j,null,2),'application/json'); a.download=`${name}.stylelab.json`; a.click(); };
+  $('tray').append(p);
+}
+$('pick').onchange=e=>load(e.target.value);
+$('src').oninput=()=>{ $('src').dataset.base=$('src').value; clearTimeout(timer); timer=setTimeout(()=>{dialsFrom($('src').value);build(false)},500); };
+$('pull').onclick=()=>{ $('bulbs').classList.add('on'); status('DISPENSING...'); setTimeout(()=>{ build(true); $('bulbs').classList.remove('on'); },700); };
+try{ const t=performance.now(); engine=await loadSculta(new URL('./engine/sculta.wasm',location.href)); status(`ENGINE READY IN ${Math.round(performance.now()-t)} MS`); load(CAPS[0]); }
+catch(e){ status('ENGINE FAILED: '+e.message); }
+</script>
+</body>
+</html>
