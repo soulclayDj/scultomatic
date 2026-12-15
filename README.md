@@ -2,7 +2,7 @@
 
 **Describe a part, turn the dials, pull the lever.** A retro atomic-age vending machine that builds real 3D parts right in your browser and dispenses **GLB, STL, 3MF, STEP and SVG blueprints**. Nothing to install, no account, no server.
 
-**▶ Play it:** https://soulclaydj.github.io/scultomattic/
+**▶ Play it:** https://soulclaydj.github.io/scultomatic/
 
 ![ScultOMattic 3DVM](site/img/screenshot.png)
 
