@@ -4,6 +4,8 @@
 
 **▶ Play it:** https://soulclaydj.github.io/scultomatic/
 
+> **Independent community project.** ScultOMattic is built for [Sculta](https://github.com/wrong-nebula/sculta) by wrong-nebula, but it is not affiliated with or endorsed by the Sculta authors.
+
 ![ScultOMattic 3DVM](site/img/screenshot.png)
 
 ## What it does
@@ -15,6 +17,9 @@
 
 ## Add your own capsule
 Drop a `.sculta` file in `capsules/` (and `site/capsules/`) and open a pull request. Featured capsules are credited in the machine.
+
+## More from the Sculta community
+- [sculta-play](https://github.com/joey-zhou/sculta-play) by joey-zhou: a live 3D viewer, cross-section slicer and `--watch` hot-reload for people building Sculta parts with coding agents. If ScultOMattic gets you hooked, it's a great next step.
 
 ## Roadmap
 - Type-to-build on the CRT with your own AI key (stored only in your browser)
